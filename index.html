@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PickWise — Viral Reels & Everyday Essentials</title>
+  <title>PickWise — Viral Reels Products & Everyday Essentials</title>
+  <meta name="description" content="PickWise — viral reels products and everyday essentials, hand-picked from Amazon. Search by code from our reels and shop in one tap." />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PickWise — Viral Reels Products & Everyday Essentials" />
+  <meta property="og:description" content="Hand-picked viral products from Amazon. Search by reel code and shop in one tap." />
+  <meta property="og:url" content="https://pickwise-store.vercel.app/" />
+  <meta property="og:image" content="https://pickwise-store.vercel.app/logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://docs.google.com">
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="preconnect" href="https://images.unsplash.com">
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -56,13 +68,16 @@
   <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
       <!-- Brand Identity -->
-      <div class="min-w-0">
+      <div class="min-w-0 flex items-center gap-3">
+        <img src="/logo.png" alt="PickWise logo" width="44" height="44" class="w-11 h-11 rounded-xl shrink-0" />
+        <div class="min-w-0">
         <a href="#" id="brandName" class="text-lg sm:text-xl font-bold tracking-tight text-[#111827] block truncate">
           CURATED FINDS
         </a>
         <p id="brandTagline" class="text-xs sm:text-sm text-gray-500 truncate mt-0.5">
           Viral Reels Products & Everyday Essentials
         </p>
+        </div>
       </div>
 
       <!-- Instagram Profile Button -->
@@ -529,6 +544,7 @@
       const imageIdx = headers.indexOf("image");
       const linkIdx = headers.indexOf("link");
       const descIdx = headers.indexOf("description");
+      const ratingIdx = headers.indexOf("rating");
 
       const products = [];
       for (let r = 1; r < rows.length; r++) {
@@ -545,7 +561,8 @@
           Category: (categoryIdx !== -1 && row[categoryIdx]) ? row[categoryIdx] : "Essentials",
           Image: (imageIdx !== -1 && row[imageIdx]) ? row[imageIdx] : "https://placehold.co/600x600/F3F4F6/111827?text=Product",
           Link: link,
-          Description: (descIdx !== -1 && row[descIdx]) ? row[descIdx] : ""
+          Description: (descIdx !== -1 && row[descIdx]) ? row[descIdx] : "",
+          Rating: (ratingIdx !== -1 && row[ratingIdx]) ? row[ratingIdx] : ""
         });
       }
 
@@ -674,6 +691,7 @@
                 <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 block mb-1">
                   ${safeCategory}
                 </span>
+                ${product.Rating ? `<div class="mb-1">${starsHtml(product.Rating)}</div>` : ""}
                 <h2 data-gallery="${safeCode}" class="cursor-pointer text-xs sm:text-sm font-semibold text-[#111827] leading-snug line-clamp-2" title="${safeTitle}">
                   ${safeTitle}
                 </h2>
@@ -700,6 +718,12 @@
     /**
      * Escape HTML special characters to prevent XSS
      */
+    function starsHtml(rating) {
+      const r = parseFloat(rating);
+      if (!r || r <= 0) return "";
+      const full = Math.round(r);
+      return `<span class="text-[#FF9900] text-xs tracking-tight" title="${r} out of 5 on Amazon">${"★".repeat(full)}${"☆".repeat(Math.max(0,5-full))}</span> <span class="text-[11px] text-gray-500 font-medium">${r.toFixed(1)}</span>`;
+    }
     function escapeHtml(str) {
       if (!str) return "";
       return String(str)
@@ -791,6 +815,7 @@
       if(!galleryImages.length) return;
       document.getElementById("galleryTitle").textContent = product.Title;
       document.getElementById("galleryDesc").textContent = product.Description || "";
+      document.getElementById("galleryRating").innerHTML = product.Rating ? starsHtml(product.Rating) + ' <span class="text-[11px] text-gray-400">on Amazon</span>' : "";
       document.getElementById("galleryCat").textContent = product.Category + " · CODE: " + product.Code;
       document.getElementById("galleryImg").alt = product.Title;
       document.getElementById("galleryCta").href = product.Link;
@@ -836,6 +861,7 @@
       <div class="px-4 pb-4">
         <p id="galleryCat" class="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1"></p>
         <h3 id="galleryTitle" class="text-base font-semibold text-[#111827] leading-snug mb-2"></h3>
+        <p id="galleryRating" class="mb-2"></p>
         <p id="galleryDesc" class="text-sm text-gray-600 leading-relaxed mb-4"></p>
         <a id="galleryCta" href="#" target="_blank" rel="nofollow sponsored noopener" class="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-[#111827] hover:bg-[#FF9900] text-white hover:text-[#111827] text-sm font-semibold transition-colors">Buy Now on Amazon ↗</a>
       </div>
