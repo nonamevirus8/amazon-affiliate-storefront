@@ -643,14 +643,15 @@
         const safeCode = escapeHtml(product.Code);
         const safeTitle = escapeHtml(product.Title);
         const safeCategory = escapeHtml(product.Category);
-        const safeImage = escapeHtml(product.Image);
+        const images = String(product.Image||"").split("|").map(x=>x.trim()).filter(Boolean);
+        const safeImage = escapeHtml(images[0]||"");
         const safeLink = escapeHtml(product.Link);
 
         return `
           <article class="group bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-gray-300">
             <div>
               <!-- 1:1 Image Frame with Top-Left Reel Code Pill -->
-              <a href="${safeLink}" target="_blank" rel="nofollow sponsored noopener" class="relative block aspect-square bg-gray-100 overflow-hidden">
+              <div data-gallery="${safeCode}" role="button" tabindex="0" title="View all photos" class="relative block aspect-square bg-gray-100 overflow-hidden cursor-pointer">
                 <img
                   src="${safeImage}"
                   alt="${safeTitle}"
@@ -663,7 +664,8 @@
                   CODE: ${safeCode}
                   <svg class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
                 </button>
-              </a>
+                ${images.length>1?`<span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 text-white">1/${images.length} photos</span>`:""}
+              </div>
 
               <!-- Product Details -->
               <div class="p-3 sm:p-4 pb-2">
@@ -770,6 +772,70 @@
 
     // Boot App
     window.addEventListener("DOMContentLoaded", initStorefront);
-  </script>
+  
+    // ===== Product gallery (Image column may hold multiple URLs separated by |) =====
+    let galleryImages = [], galleryIdx = 0;
+    function showGalleryImage(i){
+      galleryIdx = (i + galleryImages.length) % galleryImages.length;
+      document.getElementById("galleryImg").src = galleryImages[galleryIdx];
+      document.getElementById("galleryCount").textContent = (galleryIdx+1) + "/" + galleryImages.length;
+      document.querySelectorAll("#galleryThumbs img").forEach((t,j)=>{ t.style.outline = j===galleryIdx ? "2px solid #111827" : "none"; });
+      const multi = galleryImages.length > 1;
+      document.getElementById("galleryPrev").style.display = multi ? "" : "none";
+      document.getElementById("galleryNext").style.display = multi ? "" : "none";
+    }
+    function openGallery(product){
+      galleryImages = String(product.Image||"").split("|").map(x=>x.trim()).filter(Boolean);
+      if(!galleryImages.length) return;
+      document.getElementById("galleryTitle").textContent = product.Title;
+      document.getElementById("galleryCat").textContent = product.Category + " · CODE: " + product.Code;
+      document.getElementById("galleryImg").alt = product.Title;
+      document.getElementById("galleryCta").href = product.Link;
+      document.getElementById("galleryThumbs").innerHTML = galleryImages.map((src,j)=>
+        `<img src="${escapeHtml(src)}" data-thumb="${j}" class="w-16 h-16 rounded-lg object-cover cursor-pointer shrink-0" loading="lazy" alt="">`).join("");
+      document.getElementById("galleryModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      showGalleryImage(0);
+    }
+    function closeGallery(){ document.getElementById("galleryModal").classList.add("hidden"); document.body.style.overflow=""; }
+    document.addEventListener("click", (e)=>{
+      const card = e.target.closest("[data-gallery]");
+      if(card && !e.target.closest("[data-copy-code]")){
+        const p = allProducts.find(x=>x.Code===card.dataset.gallery);
+        if(p) openGallery(p);
+        return;
+      }
+      const thumb = e.target.closest("[data-thumb]");
+      if(thumb){ showGalleryImage(Number(thumb.dataset.thumb)); return; }
+      if(e.target.id==="galleryClose" || e.target.id==="galleryModal") closeGallery();
+      if(e.target.id==="galleryPrev") showGalleryImage(galleryIdx-1);
+      if(e.target.id==="galleryNext") showGalleryImage(galleryIdx+1);
+    });
+    document.addEventListener("keydown", (e)=>{
+      if(document.getElementById("galleryModal").classList.contains("hidden")) return;
+      if(e.key==="Escape") closeGallery();
+      if(e.key==="ArrowLeft") showGalleryImage(galleryIdx-1);
+      if(e.key==="ArrowRight") showGalleryImage(galleryIdx+1);
+    });
+</script>
+
+  <!-- Product Gallery Modal -->
+  <div id="galleryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto">
+      <div class="relative">
+        <img id="galleryImg" src="" alt="" class="w-full aspect-square object-cover rounded-t-2xl bg-gray-100" />
+        <button id="galleryClose" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white text-lg leading-none">×</button>
+        <button id="galleryPrev" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white text-lg leading-none">‹</button>
+        <button id="galleryNext" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white text-lg leading-none">›</button>
+        <span id="galleryCount" class="absolute bottom-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/70 text-white"></span>
+      </div>
+      <div id="galleryThumbs" class="flex gap-2 p-3 overflow-x-auto"></div>
+      <div class="px-4 pb-4">
+        <p id="galleryCat" class="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1"></p>
+        <h3 id="galleryTitle" class="text-base font-semibold text-[#111827] leading-snug mb-3"></h3>
+        <a id="galleryCta" href="#" target="_blank" rel="nofollow sponsored noopener" class="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-[#111827] hover:bg-[#FF9900] text-white hover:text-[#111827] text-sm font-semibold transition-colors">Check Price on Amazon ↗</a>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
