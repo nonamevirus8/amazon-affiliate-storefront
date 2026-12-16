@@ -528,6 +528,7 @@
       const categoryIdx = headers.indexOf("category");
       const imageIdx = headers.indexOf("image");
       const linkIdx = headers.indexOf("link");
+      const descIdx = headers.indexOf("description");
 
       const products = [];
       for (let r = 1; r < rows.length; r++) {
@@ -543,7 +544,8 @@
           Title: title,
           Category: (categoryIdx !== -1 && row[categoryIdx]) ? row[categoryIdx] : "Essentials",
           Image: (imageIdx !== -1 && row[imageIdx]) ? row[imageIdx] : "https://placehold.co/600x600/F3F4F6/111827?text=Product",
-          Link: link
+          Link: link,
+          Description: (descIdx !== -1 && row[descIdx]) ? row[descIdx] : ""
         });
       }
 
@@ -672,7 +674,7 @@
                 <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 block mb-1">
                   ${safeCategory}
                 </span>
-                <h2 class="text-xs sm:text-sm font-semibold text-[#111827] leading-snug line-clamp-2" title="${safeTitle}">
+                <h2 data-gallery="${safeCode}" class="cursor-pointer text-xs sm:text-sm font-semibold text-[#111827] leading-snug line-clamp-2" title="${safeTitle}">
                   ${safeTitle}
                 </h2>
               </div>
@@ -788,6 +790,7 @@
       galleryImages = String(product.Image||"").split("|").map(x=>x.trim()).filter(Boolean);
       if(!galleryImages.length) return;
       document.getElementById("galleryTitle").textContent = product.Title;
+      document.getElementById("galleryDesc").textContent = product.Description || "";
       document.getElementById("galleryCat").textContent = product.Category + " · CODE: " + product.Code;
       document.getElementById("galleryImg").alt = product.Title;
       document.getElementById("galleryCta").href = product.Link;
@@ -832,8 +835,9 @@
       <div id="galleryThumbs" class="flex gap-2 p-3 overflow-x-auto"></div>
       <div class="px-4 pb-4">
         <p id="galleryCat" class="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1"></p>
-        <h3 id="galleryTitle" class="text-base font-semibold text-[#111827] leading-snug mb-3"></h3>
-        <a id="galleryCta" href="#" target="_blank" rel="nofollow sponsored noopener" class="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-[#111827] hover:bg-[#FF9900] text-white hover:text-[#111827] text-sm font-semibold transition-colors">Check Price on Amazon ↗</a>
+        <h3 id="galleryTitle" class="text-base font-semibold text-[#111827] leading-snug mb-2"></h3>
+        <p id="galleryDesc" class="text-sm text-gray-600 leading-relaxed mb-4"></p>
+        <a id="galleryCta" href="#" target="_blank" rel="nofollow sponsored noopener" class="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-[#111827] hover:bg-[#FF9900] text-white hover:text-[#111827] text-sm font-semibold transition-colors">Buy Now on Amazon ↗</a>
       </div>
     </div>
   </div>
