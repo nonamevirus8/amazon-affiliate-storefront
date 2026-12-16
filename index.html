@@ -1,315 +1,775 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>My Storefront — Curated Amazon Finds</title>
-<meta name="description" content="Shop my curated Amazon finds. Search by product name, category, or the code from my reels." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-        colors: { ink: '#0F172A', muted: '#64748B', line: '#E2E8F0', accent: '#FF9900' },
-        boxShadow: {
-          card: '0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.05)',
-          lift: '0 8px 30px rgba(15,23,42,.12)'
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickWise — Viral Reels & Everyday Essentials</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#FAFAFA',
+            charcoal: '#111827',
+            subtle: '#E5E7EB',
+            amazonAmber: '#FF9900',
+          }
         }
       }
     }
-  };
-</script>
-<style>
-  html { scroll-behavior: smooth; }
-  body { background: #F8FAFC; }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
-  .skeleton { background: linear-gradient(90deg, #EEF2F7 25%, #E2E8F0 50%, #EEF2F7 75%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; }
-  .card-in { animation: fadeUp .45s ease both; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  .highlight-ring { outline: 2px solid #FF9900; outline-offset: 2px; }
-</style>
-</head>
-<body class="font-sans text-ink antialiased min-h-screen flex flex-col">
+  </script>
 
-<!-- ============ STICKY HEADER ============ -->
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-line">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6">
-    <div class="flex items-center gap-3 sm:gap-6 py-3">
-      <!-- Brand -->
-      <a href="#" id="brand" class="flex items-center gap-2 shrink-0">
-        <span class="w-9 h-9 rounded-xl bg-ink text-white grid place-items-center font-extrabold text-lg" aria-hidden="true">S</span>
-        <span class="leading-tight">
-          <span id="storeName" class="block font-extrabold tracking-tight text-base sm:text-lg">My Storefront</span>
-          <span id="tagline" class="hidden sm:block text-xs text-muted">Curated Amazon finds</span>
-        </span>
+  <style>
+    /* Hide scrollbar for horizontal category pills while maintaining scroll functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth modal transitions */
+    .modal-backdrop {
+      transition: opacity 0.2s ease-in-out;
+    }
+    .modal-panel {
+      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col selection:bg-gray-900 selection:text-white">
+
+  <!-- ==================== STOREFRONT HEADER ==================== -->
+  <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="min-w-0">
+        <a href="#" id="brandName" class="text-lg sm:text-xl font-bold tracking-tight text-[#111827] block truncate">
+          CURATED FINDS
+        </a>
+        <p id="brandTagline" class="text-xs sm:text-sm text-gray-500 truncate mt-0.5">
+          Viral Reels Products & Everyday Essentials
+        </p>
+      </div>
+
+      <!-- Instagram Profile Button -->
+      <a id="instagramLink" href="https://instagram.com" target="_blank" rel="noopener noreferrer"
+         class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#E5E7EB] bg-[#FAFAFA] hover:bg-gray-100 text-xs sm:text-sm font-medium text-[#111827] transition-colors">
+        <svg class="w-4 h-4 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>Instagram</span>
       </a>
-      <!-- Search -->
-      <div class="relative flex-1 max-w-xl ml-auto">
-        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="search" autocomplete="off" placeholder="Search products, categories, or code…"
-          class="w-full rounded-full border border-line bg-[#F8FAFC] pl-10 pr-10 py-2.5 text-sm outline-none focus:border-ink focus:bg-white transition" />
-        <button id="clearSearch" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full grid place-items-center text-muted hover:bg-slate-100" aria-label="Clear search">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-12">
+
+    <!-- Instant Code & Product Search -->
+    <section aria-label="Product Search" class="mb-4">
+      <div class="relative max-w-2xl mx-auto">
+        <!-- Search Icon -->
+        <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center">
+          <svg class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+          </svg>
+        </div>
+
+        <input
+          type="text"
+          id="searchInput"
+          autocomplete="off"
+          placeholder="Search by Reel code (e.g. BERRY) or product name..."
+          class="block w-full pl-11 pr-11 py-3.5 bg-white border border-[#E5E7EB] rounded-2xl text-sm sm:text-base text-[#111827] placeholder-gray-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#111827] focus:border-transparent transition-all"
+        />
+
+        <!-- Clear Search 'X' Button -->
+        <button
+          type="button"
+          id="clearSearchBtn"
+          aria-label="Clear search"
+          class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-700 transition-colors"
+        >
+          <span class="w-6 h-6 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-xs font-semibold">
+            ✕
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Dynamic Category Filter Pills -->
+    <section aria-label="Category Filters" class="mb-6">
+      <div id="categoryContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 sm:justify-center">
+        <!-- Category buttons injected dynamically -->
+      </div>
+    </section>
+
+    <!-- Status / Active Filter Info Bar -->
+    <div id="statusBar" class="flex items-center justify-between text-xs text-gray-500 mb-4 px-0.5">
+      <span id="resultsCount">Showing products</span>
+      <span id="syncIndicator" class="inline-flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Demo Mode</span>
+      </span>
+    </div>
+
+    <!-- Loading Skeleton State -->
+    <div id="loadingGrid" class="hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+      <!-- Skeleton cards -->
+      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3 animate-pulse">
+        <div class="aspect-square bg-gray-200 rounded-xl mb-3"></div>
+        <div class="h-3 bg-gray-200 rounded w-1/3 mb-2"></div>
+        <div class="h-4 bg-gray-200 rounded w-full mb-1.5"></div>
+        <div class="h-4 bg-gray-200 rounded w-2/3 mb-4"></div>
+        <div class="h-9 bg-gray-200 rounded-xl w-full"></div>
+      </div>
+      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3 animate-pulse">
+        <div class="aspect-square bg-gray-200 rounded-xl mb-3"></div>
+        <div class="h-3 bg-gray-200 rounded w-1/3 mb-2"></div>
+        <div class="h-4 bg-gray-200 rounded w-full mb-1.5"></div>
+        <div class="h-4 bg-gray-200 rounded w-2/3 mb-4"></div>
+        <div class="h-9 bg-gray-200 rounded-xl w-full"></div>
+      </div>
+      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3 animate-pulse hidden md:block">
+        <div class="aspect-square bg-gray-200 rounded-xl mb-3"></div>
+        <div class="h-3 bg-gray-200 rounded w-1/3 mb-2"></div>
+        <div class="h-4 bg-gray-200 rounded w-full mb-1.5"></div>
+        <div class="h-4 bg-gray-200 rounded w-2/3 mb-4"></div>
+        <div class="h-9 bg-gray-200 rounded-xl w-full"></div>
+      </div>
+      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-3 animate-pulse hidden lg:block">
+        <div class="aspect-square bg-gray-200 rounded-xl mb-3"></div>
+        <div class="h-3 bg-gray-200 rounded w-1/3 mb-2"></div>
+        <div class="h-4 bg-gray-200 rounded w-full mb-1.5"></div>
+        <div class="h-4 bg-gray-200 rounded w-2/3 mb-4"></div>
+        <div class="h-9 bg-gray-200 rounded-xl w-full"></div>
+      </div>
+    </div>
+
+    <!-- Error Notice Banner (if CSV fetch fails) -->
+    <div id="errorBanner" class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start justify-between gap-3">
+      <div>
+        <p class="font-semibold">Could not load live Google Sheet CSV</p>
+        <p id="errorBannerMsg" class="text-amber-800 mt-0.5">Showing fallback demo products. Check that your Google Sheet is published as CSV.</p>
+      </div>
+      <button onclick="document.getElementById('errorBanner').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-bold">✕</button>
+    </div>
+
+    <!-- Product Grid (2-col on mobile, 3-col on md, 4-col on lg) -->
+    <section id="productGrid" aria-label="Curated Products" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+      <!-- Product cards rendered here via JS -->
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white border border-[#E5E7EB] rounded-2xl mt-2">
+      <div class="w-12 h-12 rounded-full bg-gray-100 mx-auto flex items-center justify-center text-gray-500 mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-[#111827]">No matching products found</h3>
+      <p class="text-xs sm:text-sm text-gray-500 mt-1 max-w-md mx-auto">
+        Try searching for a different Reel keyword code (like <span class="font-semibold text-gray-700">BERRY</span>) or reset your filters.
+      </p>
+      <button id="resetFiltersBtn" class="mt-4 px-4 py-2 rounded-xl bg-[#111827] text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors">
+        Show All Products
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== AMAZON-COMPLIANT FOOTER ==================== -->
+  <footer class="bg-white border-t border-[#E5E7EB] mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <!-- Mandatory Amazon Associates Disclosure -->
+      <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4 text-center mb-6">
+        <p class="text-xs sm:text-sm font-medium text-gray-700">
+          As an Amazon Associate, I earn from qualifying purchases.
+        </p>
+        <p class="text-[11px] sm:text-xs text-gray-500 mt-1">
+          Product prices and availability are accurate as of the date/time indicated on Amazon and are subject to change.
+        </p>
+      </div>
+
+      <!-- Footer Links & Helper -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <p>&copy; <span id="currentYear"></span> <span id="footerBrandName">CURATED FINDS</span>. All rights reserved.</p>
+        
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+          <button type="button" onclick="openModal('disclosureModal')" class="hover:text-[#111827] underline underline-offset-4 transition-colors">
+            Affiliate Disclosure
+          </button>
+          <button type="button" onclick="openModal('privacyModal')" class="hover:text-[#111827] underline underline-offset-4 transition-colors">
+            Privacy Policy
+          </button>
+          <button type="button" id="setupHelperBtn" onclick="openModal('setupModal')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>How to Connect Sheet</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Affiliate Disclosure Modal -->
+  <div id="disclosureModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs modal-backdrop" onclick="handleBackdropClick(event, 'disclosureModal')">
+    <div class="bg-white border border-[#E5E7EB] rounded-2xl max-w-lg w-full p-6 shadow-xl modal-panel">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <h2 class="text-base sm:text-lg font-bold text-[#111827]">Affiliate Disclosure</h2>
+        <button onclick="closeModal('disclosureModal')" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">✕</button>
+      </div>
+      <div class="py-4 space-y-3 text-xs sm:text-sm text-gray-600 leading-relaxed max-h-[65vh] overflow-y-auto">
+        <p class="font-semibold text-[#111827]">
+          As an Amazon Associate, I earn from qualifying purchases.
+        </p>
+        <p>
+          This storefront features curated product recommendations shared on our social media channels. Some of the links on this website are affiliate links, meaning that at <strong>zero additional cost to you</strong>, we may earn a small commission if you click through and make a purchase on Amazon.
+        </p>
+        <p>
+          We only feature products we genuinely research, use, or believe add real value. Your support helps keep our content free and allows us to continue discovering helpful everyday products.
+        </p>
+      </div>
+      <div class="pt-3 border-t border-[#E5E7EB] flex justify-end">
+        <button onclick="closeModal('disclosureModal')" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors">
+          Got it
         </button>
       </div>
     </div>
-    <!-- Category pills -->
-    <nav id="pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-3 -mx-4 px-4 sm:mx-0 sm:px-0" aria-label="Categories"></nav>
-  </div>
-</header>
-
-<!-- ============ CODE BANNER (?code=BERRY) ============ -->
-<div id="codeBanner" class="hidden bg-ink text-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-sm">
-    <p>Showing result for code: <strong id="codeBannerCode" class="tracking-wide"></strong></p>
-    <button id="viewAll" class="shrink-0 font-semibold underline underline-offset-4 hover:text-accent transition">View All Products</button>
-  </div>
-</div>
-
-<!-- ============ MAIN ============ -->
-<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-  <div class="flex items-end justify-between gap-4 mb-5">
-    <h1 id="heading" class="text-xl sm:text-3xl font-extrabold tracking-tight">All Products</h1>
-    <p id="count" class="text-sm text-muted shrink-0"></p>
   </div>
 
-  <!-- Skeleton loaders -->
-  <div id="skeletons" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5" aria-hidden="true"></div>
-
-  <!-- Product grid -->
-  <section id="grid" class="hidden grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"></section>
-
-  <!-- Empty state -->
-  <div id="empty" class="hidden text-center py-20">
-    <div class="w-16 h-16 mx-auto rounded-full bg-white border border-line grid place-items-center text-2xl" aria-hidden="true">🔍</div>
-    <h2 class="mt-4 text-lg font-bold">No products found</h2>
-    <p class="mt-1 text-sm text-muted">Try a different search or category.</p>
-    <button id="resetFilters" class="mt-5 rounded-full bg-ink text-white text-sm font-semibold px-5 py-2.5 hover:opacity-90 transition">Reset Filters</button>
+  <!-- 2. Privacy Policy Modal -->
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs modal-backdrop" onclick="handleBackdropClick(event, 'privacyModal')">
+    <div class="bg-white border border-[#E5E7EB] rounded-2xl max-w-lg w-full p-6 shadow-xl modal-panel">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <h2 class="text-base sm:text-lg font-bold text-[#111827]">Privacy Policy</h2>
+        <button onclick="closeModal('privacyModal')" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">✕</button>
+      </div>
+      <div class="py-4 space-y-3 text-xs sm:text-sm text-gray-600 leading-relaxed max-h-[65vh] overflow-y-auto">
+        <p><strong>1. Information We Collect:</strong> We do not require account registration and do not collect personal identifiable information (such as your name, email, or payment details) on this storefront.</p>
+        <p><strong>2. Third-Party Links & Cookies:</strong> When you click a "Check Price on Amazon" button, you are redirected to Amazon.com (or your regional Amazon store). Amazon and third-party analytics services may use cookies to track referrals and attribute qualifying purchases in accordance with the Amazon Associates Program Operating Agreement.</p>
+        <p><strong>3. External Policies:</strong> Once you leave this site for Amazon, your interaction is governed by Amazon’s own Privacy Notice and Conditions of Use.</p>
+      </div>
+      <div class="pt-3 border-t border-[#E5E7EB] flex justify-end">
+        <button onclick="closeModal('privacyModal')" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
   </div>
-</main>
 
-<!-- ============ FOOTER ============ -->
-<footer class="border-t border-line bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-sm text-muted">
-    <p class="font-semibold text-ink" id="footerStore">My Storefront</p>
-    <p class="mt-2 max-w-2xl">As an Amazon Associate, I earn from qualifying purchases. Prices and availability are accurate as of the date/time indicated and are subject to change. Any price and availability information displayed on Amazon at the time of purchase will apply to the purchase of this product.</p>
-    <nav class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-      <a href="#" class="hover:text-ink transition" data-nav="all">All Products</a>
-      <a href="#" class="hover:text-ink transition" data-nav="top">Back to Top</a>
-    </nav>
-    <p class="mt-6 text-xs">© <span id="year"></span> <span id="copyrightStore">My Storefront</span>. All rights reserved. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+  <!-- 3. How to Connect Google Sheet Helper Modal -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs modal-backdrop" onclick="handleBackdropClick(event, 'setupModal')">
+    <div class="bg-white border border-[#E5E7EB] rounded-2xl max-w-xl w-full p-6 shadow-xl modal-panel">
+      <div class="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <h2 class="text-base sm:text-lg font-bold text-[#111827]">Connect Google Sheets (Live Sync)</h2>
+        <button onclick="closeModal('setupModal')" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500">✕</button>
+      </div>
+      <div class="py-4 space-y-3.5 text-xs sm:text-sm text-gray-600 leading-relaxed max-h-[68vh] overflow-y-auto">
+        <p>Manage all your products directly from your phone or computer using a free Google Sheet—no coding needed after setup:</p>
+        
+        <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-xl p-3">
+          <p class="font-semibold text-[#111827] mb-2">Step 1: Create a Google Sheet with these exact 5 headers in Row 1:</p>
+          <div class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px] sm:text-xs">
+            <div class="bg-white border border-[#E5E7EB] py-1.5 px-1 rounded font-bold text-[#111827]">Code</div>
+            <div class="bg-white border border-[#E5E7EB] py-1.5 px-1 rounded font-bold text-[#111827]">Title</div>
+            <div class="bg-white border border-[#E5E7EB] py-1.5 px-1 rounded font-bold text-[#111827]">Category</div>
+            <div class="bg-white border border-[#E5E7EB] py-1.5 px-1 rounded font-bold text-[#111827]">Image</div>
+            <div class="bg-white border border-[#E5E7EB] py-1.5 px-1 rounded font-bold text-[#111827]">Link</div>
+          </div>
+        </div>
+
+        <div>
+          <p class="font-semibold text-[#111827]">Step 2: Publish your Sheet as CSV</p>
+          <p class="mt-0.5">In Google Sheets, go to <strong>File &rarr; Share &rarr; Publish to web</strong>. Select your sheet tab, change <em>Web page</em> to <strong>Comma-separated values (.csv)</strong>, click <strong>Publish</strong>, and copy the link.</p>
+        </div>
+
+        <div>
+          <p class="font-semibold text-[#111827]">Step 3: Paste the CSV link in CONFIG</p>
+          <p class="mt-0.5">Open this HTML file, paste your copied link into <code class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-900 font-mono text-xs">googleSheetCsvUrl: "YOUR_CSV_LINK"</code> at the top of the script, and set <code class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-900 font-mono text-xs">showSetupHelper: false</code> to hide this guide button.</p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-[#E5E7EB] flex justify-end">
+        <button onclick="closeModal('setupModal')" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
   </div>
-</footer>
 
-<!-- Copy toast -->
-<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-ink text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lift">Code copied</div>
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * STOREFRONT CONFIGURATION (Edit these settings to customize your store)
+     * =========================================================================
+     */
+    const CONFIG = {
+      storeName: "PickWise",
+      tagline: "Viral Reels Products & Everyday Essentials",
+      instagramUrl: "https://instagram.com",
+      
+      // Paste your published Google Sheet CSV URL here to enable live product sync.
+      // Leave empty ("") to display the built-in demo products.
+      googleSheetCsvUrl: "https://docs.google.com/spreadsheets/d/1itlFt-l7CzJxpCbhMM5FIUZHPjB9g6hsJqQgtA7SgbM/gviz/tq?tqx=out:csv&gid=847938919",
+      
+      // Set to false to hide the "How to Connect Sheet" button in the footer
+      showSetupHelper: false
+    };
 
-<script>
-/* =====================================================================
-   CONFIG — edit these values, nothing else needs to change.
-   googleSheetCsvUrl: In Google Sheets → File → Share → Publish to web
-   → choose the sheet → "Comma-separated values (.csv)" → Publish.
-   Paste that URL here. Leave it empty to use the sample products.
-   ===================================================================== */
-const CONFIG = {
-  storeName: 'My Storefront',
-  tagline: 'Curated Amazon finds',
-  googleSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/1itlFt-l7CzJxpCbhMM5FIUZHPjB9g6hsJqQgtA7SgbM/gviz/tq?tqx=out:csv&gid=847938919',
-  cacheMinutes: 5,
-  fallbackProducts: [
-    { Code: 'BERRY', Title: 'Ceramic Berry Washing Bowl with Vortex Swirl and Drain Holes', Category: 'Kitchen', Image: 'https://example.com/berry-bowl.jpg', Link: 'https://amzn.to/your-affiliate-link' }
-  ]
-};
+    /**
+     * =========================================================================
+     * DEMO PRODUCTS (Shown automatically when googleSheetCsvUrl is empty)
+     * =========================================================================
+     */
+    const DEMO_PRODUCTS = [
+      {
+        Code: "BERRY",
+        Title: "Ceramic Berry Washing Bowl with Vortex Swirl and Drain Holes, Water-Powered Self Spinning Berry Washer",
+        Category: "Kitchen",
+        Image: "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=800&q=80",
+        Link: "https://www.amazon.com"
+      },
+      {
+        Code: "FROTHER",
+        Title: "Handheld Electric Milk Frother Wand with Stainless Steel Stand for Matcha, Latte & Cappuccino",
+        Category: "Kitchen",
+        Image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80",
+        Link: "https://www.amazon.com"
+      },
+      {
+        Code: "LAMP",
+        Title: "Cordless Rechargeable Minimalist LED Table Lamp with 3-Level Touch Dimming for Bedroom & Desk",
+        Category: "Home",
+        Image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
+        Link: "https://www.amazon.com"
+      },
+      {
+        Code: "POUCH",
+        Title: "Water-Resistant Travel Tech Organizer Pouch for Chargers, Cables, Power Bank & Everyday Carry",
+        Category: "Lifestyle",
+        Image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
+        Link: "https://www.amazon.com"
+      }
+    ];
 
-/* ---------------- Robust CSV parser ----------------
-   Handles quoted fields, commas/newlines inside quotes, escaped
-   double-quotes (""), CRLF, BOM, and empty rows. */
-function parseCSV(text) {
-  text = text.replace(/^\uFEFF/, '');
-  const rows = [];
-  let row = [], field = '', inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i], next = text[i + 1];
-    if (inQuotes) {
-      if (c === '"' && next === '"') { field += '"'; i++; }
-      else if (c === '"') inQuotes = false;
-      else field += c;
-    } else if (c === '"') inQuotes = true;
-    else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && next === '\n') i++;
-      row.push(field); field = '';
-      if (row.some(v => v.trim() !== '')) rows.push(row);
-      row = [];
-    } else field += c;
-  }
-  row.push(field);
-  if (row.some(v => v.trim() !== '')) rows.push(row);
-  if (!rows.length) return [];
+    // Application State
+    let allProducts = [];
+    let selectedCategory = "All";
+    let searchQuery = "";
 
-  const headers = rows[0].map(h => h.trim());
-  return rows.slice(1).map(cells => {
-    const obj = {};
-    headers.forEach((h, i) => { obj[h] = (cells[i] || '').trim(); });
-    return obj;
-  }).filter(p => p.Title || p.Code); // drop blank placeholder rows
-}
+    // DOM Elements
+    const productGrid = document.getElementById("productGrid");
+    const categoryContainer = document.getElementById("categoryContainer");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const emptyState = document.getElementById("emptyState");
+    const loadingGrid = document.getElementById("loadingGrid");
+    const resultsCount = document.getElementById("resultsCount");
+    const syncIndicator = document.getElementById("syncIndicator");
+    const errorBanner = document.getElementById("errorBanner");
 
-/* ---------------- State ---------------- */
-const state = { products: [], query: '', category: 'All', code: '' };
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const PLACEHOLDER = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="100%" height="100%" fill="#EEF2F7"/><text x="50%" y="52%" font-family="Arial" font-size="28" fill="#94A3B8" text-anchor="middle">No image</text></svg>');
+    /**
+     * Initialize Storefront UI from CONFIG & load products
+     */
+    async function initStorefront() {
+      // Apply CONFIG values
+      document.title = `${CONFIG.storeName} — ${CONFIG.tagline}`;
+      document.getElementById("brandName").textContent = CONFIG.storeName;
+      document.getElementById("footerBrandName").textContent = CONFIG.storeName;
+      document.getElementById("brandTagline").textContent = CONFIG.tagline;
+      document.getElementById("instagramLink").href = CONFIG.instagramUrl;
+      document.getElementById("currentYear").textContent = new Date().getFullYear();
 
-/* ---------------- Data loading (5-min sessionStorage cache) ---------------- */
-async function loadProducts() {
-  if (!CONFIG.googleSheetCsvUrl) return CONFIG.fallbackProducts;
-  const KEY = 'storefront-csv-cache';
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-    if (cached && Date.now() - cached.at < CONFIG.cacheMinutes * 60 * 1000) return cached.products;
-  } catch (_) { /* cache unavailable — fetch fresh */ }
-  try {
-    const res = await fetch(CONFIG.googleSheetCsvUrl);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const products = parseCSV(await res.text());
-    if (!products.length) return CONFIG.fallbackProducts;
-    try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), products })); } catch (_) {}
-    return products;
-  } catch (err) {
-    console.warn('Sheet fetch failed, using sample products:', err);
-    return CONFIG.fallbackProducts;
-  }
-}
+      if (!CONFIG.showSetupHelper) {
+        const helperBtn = document.getElementById("setupHelperBtn");
+        if (helperBtn) helperBtn.classList.add("hidden");
+      }
 
-/* ---------------- Rendering ---------------- */
-function renderSkeletons() {
-  $('skeletons').innerHTML = Array.from({ length: 8 }, () => `
-    <div class="bg-white border border-line rounded-2xl p-3">
-      <div class="skeleton aspect-square rounded-xl"></div>
-      <div class="skeleton h-4 rounded mt-3 w-1/3"></div>
-      <div class="skeleton h-4 rounded mt-2 w-full"></div>
-      <div class="skeleton h-4 rounded mt-1.5 w-2/3"></div>
-      <div class="skeleton h-10 rounded-full mt-4"></div>
-    </div>`).join('');
-}
+      // Check URL query parameter (e.g., ?code=BERRY or ?q=BERRY) for direct DM deep linking
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialQuery = urlParams.get("code") || urlParams.get("q");
+      if (initialQuery) {
+        searchQuery = initialQuery.trim();
+        searchInput.value = searchQuery;
+        clearSearchBtn.classList.remove("hidden");
+      }
 
-function renderPills() {
-  const cats = ['All', ...new Set(state.products.map(p => p.Category).filter(Boolean))];
-  $('pills').innerHTML = cats.map(c => `
-    <button data-cat="${esc(c)}" class="shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition
-      ${state.category === c ? 'bg-ink text-white border-ink' : 'bg-white border-line hover:border-ink'}">${esc(c)}</button>`).join('');
-  $('pills').querySelectorAll('[data-cat]').forEach(b =>
-    b.addEventListener('click', () => { state.category = b.dataset.cat; state.code = ''; syncCodeBanner(); render(); }));
-}
+      // Load products from Google Sheet CSV or fallback to Demo Products
+      if (CONFIG.googleSheetCsvUrl && CONFIG.googleSheetCsvUrl.trim() !== "") {
+        await loadFromGoogleSheet(CONFIG.googleSheetCsvUrl.trim());
+      } else {
+        allProducts = DEMO_PRODUCTS;
+        syncIndicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Demo Catalog</span>`;
+        buildCategoryPills();
+        renderProducts();
+      }
+    }
 
-function cardHTML(p, highlight) {
-  const code = (p.Code || '').toUpperCase();
-  return `
-  <article class="card-in group bg-white border border-line rounded-2xl p-3 flex flex-col shadow-card hover:shadow-lift hover:-translate-y-0.5 transition duration-300 ${highlight ? 'highlight-ring' : ''}">
-    <a href="${esc(p.Link)}" target="_blank" rel="nofollow sponsored noopener" class="block aspect-square rounded-xl overflow-hidden bg-[#F8FAFC]">
-      <img src="${esc(p.Image || PLACEHOLDER)}" alt="${esc(p.Title)}" loading="lazy"
-        onerror="this.onerror=null;this.src='${PLACEHOLDER}'"
-        class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500" />
-    </a>
-    ${code ? `
-    <button data-copy="${esc(code)}" title="Copy code"
-      class="mt-3 self-start inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-slate-200 transition px-2.5 py-1 text-[11px] font-bold tracking-wide">
-      CODE: ${esc(code)}
-      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-    </button>` : ''}
-    <h3 class="clamp-2 mt-2 text-sm sm:text-[15px] font-semibold leading-snug min-h-[2.6em]">${esc(p.Title)}</h3>
-    ${p.Category ? `<p class="mt-1 text-xs text-muted">${esc(p.Category)}</p>` : ''}
-    <a href="${esc(p.Link)}" target="_blank" rel="nofollow sponsored noopener"
-      class="mt-auto pt-3">
-      <span class="block text-center rounded-full bg-accent hover:brightness-95 active:scale-[.99] transition text-ink text-sm font-bold py-2.5 px-3">Check Price on Amazon ↗</span>
-    </a>
-  </article>`;
-}
+    /**
+     * Fetch and parse live CSV from Google Sheets
+     */
+    async function loadFromGoogleSheet(csvUrl) {
+      loadingGrid.classList.remove("hidden");
+      productGrid.classList.add("hidden");
 
-function visibleProducts() {
-  let list = state.products;
-  if (state.code) {
-    const match = list.filter(p => (p.Code || '').toUpperCase() === state.code);
-    if (match.length) return { list: match, highlightFirst: true };
-  }
-  if (state.category !== 'All') list = list.filter(p => p.Category === state.category);
-  const q = state.query.trim().toLowerCase();
-  if (q) list = list.filter(p =>
-    [p.Title, p.Category, p.Code].some(v => (v || '').toLowerCase().includes(q)));
-  return { list, highlightFirst: false };
-}
+      try {
+        const CACHE_KEY = "pickwise-sheet-cache";
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+          if (cached && Date.now() - cached.at < 5 * 60 * 1000 && cached.products?.length) {
+            allProducts = cached.products;
+            syncIndicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Live Sheet Synced</span>`;
+            loadingGrid.classList.add("hidden");
+            productGrid.classList.remove("hidden");
+            buildCategoryPills();
+            renderProducts();
+            return;
+          }
+        } catch (_) { /* cache unavailable */ }
+        const response = await fetch(csvUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+        const csvText = await response.text();
+        const parsedProducts = parseCSV(csvText);
 
-function render() {
-  renderPills();
-  const { list, highlightFirst } = visibleProducts();
-  $('heading').textContent = state.code && list.length ? 'Your Product'
-    : state.category !== 'All' ? state.category : 'All Products';
-  $('count').textContent = list.length ? `${list.length} product${list.length === 1 ? '' : 's'}` : '';
-  $('grid').innerHTML = list.map((p, i) => cardHTML(p, highlightFirst && i === 0)).join('');
-  $('grid').classList.toggle('hidden', !list.length);
-  $('grid').classList.toggle('grid', !!list.length);
-  $('empty').classList.toggle('hidden', !!list.length);
-  $('clearSearch').classList.toggle('hidden', !state.query);
-  $('grid').querySelectorAll('[data-copy]').forEach(b =>
-    b.addEventListener('click', () => copyCode(b.dataset.copy)));
-}
+        if (parsedProducts.length === 0) {
+          throw new Error("No valid product rows found in CSV.");
+        }
 
-function copyCode(code) {
-  const done = () => { const t = $('toast'); t.textContent = `Code "${code}" copied`; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 1800); };
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(done).catch(done);
-  else done();
-}
+        allProducts = parsedProducts;
+        try { sessionStorage.setItem("pickwise-sheet-cache", JSON.stringify({ at: Date.now(), products: parsedProducts })); } catch (_) {}
+        syncIndicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Live Sheet Synced</span>`;
+      } catch (error) {
+        console.error("Google Sheet CSV Sync Error:", error);
+        allProducts = DEMO_PRODUCTS;
+        errorBanner.classList.remove("hidden");
+        syncIndicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Fallback Demo</span>`;
+      } finally {
+        loadingGrid.classList.add("hidden");
+        productGrid.classList.remove("hidden");
+        buildCategoryPills();
+        renderProducts();
+      }
+    }
 
-/* ---------------- ?code= deep-linking ---------------- */
-function syncCodeBanner() {
-  const show = !!state.code;
-  $('codeBanner').classList.toggle('hidden', !show);
-  if (show) $('codeBannerCode').textContent = state.code;
-}
-function resetAll() {
-  state.query = ''; state.category = 'All'; state.code = '';
-  $('search').value = ''; syncCodeBanner(); render();
-  history.replaceState(null, '', location.pathname);
-}
+    /**
+     * Robust Client-Side CSV Parser
+     * Handles quoted fields containing commas, escaped quotes (""), and CRLF/LF line endings.
+     * Expected headers: Code, Title, Category, Image, Link
+     */
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let inQuotes = false;
 
-/* ---------------- Init ---------------- */
-(async function init() {
-  document.title = `${CONFIG.storeName} — ${CONFIG.tagline}`;
-  $('storeName').textContent = CONFIG.storeName;
-  $('tagline').textContent = CONFIG.tagline;
-  $('footerStore').textContent = CONFIG.storeName;
-  $('copyrightStore').textContent = CONFIG.storeName;
-  $('year').textContent = new Date().getFullYear();
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
 
-  const codeParam = new URLSearchParams(location.search).get('code');
-  if (codeParam) state.code = codeParam.trim().toUpperCase();
-  syncCodeBanner();
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            currentField += '"';
+            i++; // Skip escaped quote
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === "," && !inQuotes) {
+          currentRow.push(currentField.trim());
+          currentField = "";
+        } else if ((char === "\n" || (char === "\r" && nextChar === "\n")) && !inQuotes) {
+          if (char === "\r") i++;
+          currentRow.push(currentField.trim());
+          if (currentRow.some(cell => cell !== "")) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentField = "";
+        } else {
+          currentField += char;
+        }
+      }
 
-  $('search').addEventListener('input', e => { state.query = e.target.value; state.code = ''; syncCodeBanner(); render(); });
-  $('clearSearch').addEventListener('click', () => { state.query = ''; $('search').value = ''; render(); $('search').focus(); });
-  $('resetFilters').addEventListener('click', resetAll);
-  $('viewAll').addEventListener('click', resetAll);
-  $('brand').addEventListener('click', e => { e.preventDefault(); resetAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    if (a.dataset.nav === 'all') resetAll();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }));
+      // Push last field/row if file doesn't end with newline
+      if (currentField !== "" || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        if (currentRow.some(cell => cell !== "")) {
+          rows.push(currentRow);
+        }
+      }
 
-  renderSkeletons();
-  state.products = await loadProducts();
-  $('skeletons').remove();
-  render();
-})();
-</script>
+      if (rows.length < 2) return [];
+
+      // Map headers case-insensitively
+      const headers = rows[0].map(h => h.toLowerCase().trim());
+      const codeIdx = headers.indexOf("code");
+      const titleIdx = headers.indexOf("title");
+      const categoryIdx = headers.indexOf("category");
+      const imageIdx = headers.indexOf("image");
+      const linkIdx = headers.indexOf("link");
+
+      const products = [];
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const title = titleIdx !== -1 ? row[titleIdx] : "";
+        const link = linkIdx !== -1 ? row[linkIdx] : "";
+
+        // Skip incomplete rows without title or link
+        if (!title || !link) continue;
+
+        products.push({
+          Code: (codeIdx !== -1 && row[codeIdx]) ? row[codeIdx].toUpperCase() : `ITEM${r}`,
+          Title: title,
+          Category: (categoryIdx !== -1 && row[categoryIdx]) ? row[categoryIdx] : "Essentials",
+          Image: (imageIdx !== -1 && row[imageIdx]) ? row[imageIdx] : "https://placehold.co/600x600/F3F4F6/111827?text=Product",
+          Link: link
+        });
+      }
+
+      return products;
+    }
+
+    /**
+     * Extract unique categories from products and render horizontal pills
+     */
+    function buildCategoryPills() {
+      const categories = ["All", ...new Set(allProducts.map(p => p.Category).filter(Boolean))];
+      
+      categoryContainer.innerHTML = categories.map(cat => {
+        const isActive = cat === selectedCategory;
+        const activeClasses = isActive
+          ? "bg-[#111827] text-white border-[#111827] shadow-xs"
+          : "bg-white text-gray-700 border-[#E5E7EB] hover:bg-gray-100";
+
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${escapeHtml(cat)}')"
+            class="shrink-0 px-4 py-1.5 rounded-full border text-xs sm:text-sm font-medium transition-all ${activeClasses}"
+          >
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join("");
+
+      // One-click copy on code badges
+      productGrid.querySelectorAll("[data-copy-code]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.preventDefault(); e.stopPropagation();
+          const code = btn.dataset.copyCode;
+          const done = () => showToast(`Code "${code}" copied`);
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(done).catch(done);
+          else done();
+        });
+      });
+    }
+
+    function showToast(msg) {
+      let t = document.getElementById("copyToast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "copyToast";
+        t.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#111827] text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 1800);
+    }
+
+    /**
+     * Update selected category and re-render
+     */
+    function selectCategory(category) {
+      selectedCategory = category;
+      buildCategoryPills();
+      renderProducts();
+    }
+
+    /**
+     * Filter products based on searchQuery and selectedCategory, then render cards
+     */
+    function renderProducts() {
+      const query = searchQuery.toLowerCase().trim();
+
+      const filtered = allProducts.filter(product => {
+        const matchesCategory = selectedCategory === "All" || product.Category.toLowerCase() === selectedCategory.toLowerCase();
+        const matchesSearch = !query ||
+          product.Code.toLowerCase().includes(query) ||
+          product.Title.toLowerCase().includes(query) ||
+          product.Category.toLowerCase().includes(query);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      // Update results count text
+      resultsCount.textContent = filtered.length === 1
+        ? "Showing 1 product"
+        : `Showing ${filtered.length} products`;
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = "";
+        productGrid.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      productGrid.classList.remove("hidden");
+
+      productGrid.innerHTML = filtered.map(product => {
+        const safeCode = escapeHtml(product.Code);
+        const safeTitle = escapeHtml(product.Title);
+        const safeCategory = escapeHtml(product.Category);
+        const safeImage = escapeHtml(product.Image);
+        const safeLink = escapeHtml(product.Link);
+
+        return `
+          <article class="group bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-gray-300">
+            <div>
+              <!-- 1:1 Image Frame with Top-Left Reel Code Pill -->
+              <a href="${safeLink}" target="_blank" rel="nofollow sponsored noopener" class="relative block aspect-square bg-gray-100 overflow-hidden">
+                <img
+                  src="${safeImage}"
+                  alt="${safeTitle}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/600x600/F3F4F6/111827?text=${encodeURIComponent(product.Code)}';"
+                  class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                />
+                <!-- Reel Keyword Code Badge -->
+                <button type="button" data-copy-code="${safeCode}" title="Copy code" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wide uppercase bg-[#111827]/90 hover:bg-[#111827] text-white backdrop-blur-xs shadow-xs cursor-pointer">
+                  CODE: ${safeCode}
+                  <svg class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                </button>
+              </a>
+
+              <!-- Product Details -->
+              <div class="p-3 sm:p-4 pb-2">
+                <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 block mb-1">
+                  ${safeCategory}
+                </span>
+                <h2 class="text-xs sm:text-sm font-semibold text-[#111827] leading-snug line-clamp-2" title="${safeTitle}">
+                  ${safeTitle}
+                </h2>
+              </div>
+            </div>
+
+            <!-- Full-Width Amazon CTA Button (No Static Prices) -->
+            <div class="p-3 sm:p-4 pt-2">
+              <a
+                href="${safeLink}"
+                target="_blank"
+                rel="nofollow sponsored noopener"
+                class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#111827] hover:bg-[#FF9900] text-white hover:text-[#111827] text-xs sm:text-sm font-semibold transition-colors duration-200 shadow-2xs"
+              >
+                <span>Check Price on Amazon</span>
+                <span aria-hidden="true" class="text-xs">↗</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /**
+     * Escape HTML special characters to prevent XSS
+     */
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // ==================== EVENT LISTENERS ====================
+
+    // Instant Search Input
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.length > 0) {
+        clearSearchBtn.classList.remove("hidden");
+      } else {
+        clearSearchBtn.classList.add("hidden");
+      }
+      renderProducts();
+    });
+
+    // Clear Search Button
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      searchInput.focus();
+      renderProducts();
+    });
+
+    // Reset Filters Button in Empty State
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      selectedCategory = "All";
+      buildCategoryPills();
+      renderProducts();
+    });
+
+    // Modal Helpers
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    // Close modals on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        ["disclosureModal", "privacyModal", "setupModal"].forEach(closeModal);
+      }
+    });
+
+    // Boot App
+    window.addEventListener("DOMContentLoaded", initStorefront);
+  </script>
 </body>
 </html>
